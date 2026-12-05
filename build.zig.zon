@@ -5,13 +5,14 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .physfs = .{
-            .path = "deps/physfs",
+            .url = "git+https://github.com/icculus/physfs?ref=release-3.2.0#eb3383b532c5f74bfeb42ec306ba2cf80eed988c",
+            .hash = "N-V-__8AALcgEADVO6knX9zc7FU4MDnAfur6PFeDPn411EMx",
         },
     },
     .paths = .{
         "build.zig",
         "build.zig.zon",
         "src",
-        "deps/physfs",
+        "LICENSE",
     },
 }
