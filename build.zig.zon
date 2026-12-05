@@ -1,12 +1,17 @@
 .{
     .name = .phyzfs,
-    .version = "0.0.0",
-    .fingerprint = 0xa6587ed9848de2f0, // Changing this has security and trust implications.
+    .version = "0.1.0+3.2.0",
+    .fingerprint = 0xa6587ed9848de2f0,
     .minimum_zig_version = "0.17.1",
-    .dependencies = .{},
+    .dependencies = .{
+        .physfs = .{
+            .path = "deps/physfs",
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",
         "src",
+        "deps/physfs",
     },
 }
