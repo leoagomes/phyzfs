@@ -1,0 +1,72 @@
+const c = @import("physfs_c");
+
+pub const Error = error{
+    OtherError,
+    OutOfMemory,
+    NotInitialized,
+    IsInitialized,
+    Argv0IsNull,
+    Unsupported,
+    PastEOF,
+    FilesStillOpen,
+    InvalidArgument,
+    NotMounted,
+    NotFound,
+    SymlinkForbidden,
+    NoWriteDir,
+    OpenForReading,
+    OpenForWriting,
+    NotAFile,
+    ReadOnly,
+    Corrupt,
+    SymlinkLoop,
+    IO,
+    Permission,
+    NoSpace,
+    BadFilename,
+    Busy,
+    DirNotEmpty,
+    OSError,
+    Duplicate,
+    BadPassword,
+    AppCallback,
+};
+
+pub fn errorCodeToError(code: c.PHYSFS_ErrorCode) Error {
+    return switch (code) {
+        c.PHYSFS_ERR_OTHER_ERROR => Error.OtherError,
+        c.PHYSFS_ERR_OUT_OF_MEMORY => Error.OutOfMemory,
+        c.PHYSFS_ERR_NOT_INITIALIZED => Error.NotInitialized,
+        c.PHYSFS_ERR_IS_INITIALIZED => Error.IsInitialized,
+        c.PHYSFS_ERR_ARGV0_IS_NULL => Error.Argv0IsNull,
+        c.PHYSFS_ERR_UNSUPPORTED => Error.Unsupported,
+        c.PHYSFS_ERR_PAST_EOF => Error.PastEOF,
+        c.PHYSFS_ERR_FILES_STILL_OPEN => Error.FilesStillOpen,
+        c.PHYSFS_ERR_INVALID_ARGUMENT => Error.InvalidArgument,
+        c.PHYSFS_ERR_NOT_MOUNTED => Error.NotMounted,
+        c.PHYSFS_ERR_NOT_FOUND => Error.NotFound,
+        c.PHYSFS_ERR_SYMLINK_FORBIDDEN => Error.SymlinkForbidden,
+        c.PHYSFS_ERR_NO_WRITE_DIR => Error.NoWriteDir,
+        c.PHYSFS_ERR_OPEN_FOR_READING => Error.OpenForReading,
+        c.PHYSFS_ERR_OPEN_FOR_WRITING => Error.OpenForWriting,
+        c.PHYSFS_ERR_NOT_A_FILE => Error.NotAFile,
+        c.PHYSFS_ERR_READ_ONLY => Error.ReadOnly,
+        c.PHYSFS_ERR_CORRUPT => Error.Corrupt,
+        c.PHYSFS_ERR_SYMLINK_LOOP => Error.SymlinkLoop,
+        c.PHYSFS_ERR_IO => Error.IO,
+        c.PHYSFS_ERR_PERMISSION => Error.Permission,
+        c.PHYSFS_ERR_NO_SPACE => Error.NoSpace,
+        c.PHYSFS_ERR_BAD_FILENAME => Error.BadFilename,
+        c.PHYSFS_ERR_BUSY => Error.Busy,
+        c.PHYSFS_ERR_DIR_NOT_EMPTY => Error.DirNotEmpty,
+        c.PHYSFS_ERR_OS_ERROR => Error.OSError,
+        c.PHYSFS_ERR_DUPLICATE => Error.Duplicate,
+        c.PHYSFS_ERR_BAD_PASSWORD => Error.BadPassword,
+        c.PHYSFS_ERR_APP_CALLBACK => Error.AppCallback,
+        else => Error.OtherError,
+    };
+}
+
+pub fn getLast() Error {
+    return errorCodeToError(c.PHYSFS_getLastErrorCode());
+}

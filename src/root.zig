@@ -1,18 +1,34 @@
-//! By convention, root.zig is the root source file when making a package.
 const std = @import("std");
-const Io = std.Io;
+pub const c = @import("physfs_c");
 
-/// This is a documentation comment to explain the `printAnotherMessage` function below.
-///
-/// Accepting an `Io.Writer` instance is a handy way to write reusable code.
-pub fn printAnotherMessage(writer: *Io.Writer) Io.Writer.Error!void {
-    try writer.print("Run `zig build test` to run the tests.\n", .{});
+pub const errors = @import("errors.zig");
+pub const version = @import("version.zig");
+pub const allocators = @import("allocators.zig");
+
+pub const Error = errors.Error;
+
+pub const Version = version.Version;
+pub const getLinkedVersion = Version.linkedVersion;
+
+pub const setAllocator = allocators.setAllocator;
+
+pub fn init(argv0: ?[*:0]const u8) Error!void {
+    if (c.PHYSFS_isInit() != 0)
+        return Error.IsInitialized;
+    if (c.PHYSFS_init(argv0) != 0)
+        return;
+    return errors.getLast();
 }
 
-pub fn add(a: i32, b: i32) i32 {
-    return a + b;
+pub fn deinit() Error!void {
+    if (c.PHYSFS_isInit() == 0)
+        return Error.NotInitialized;
+    if (c.PHYSFS_deinit() != 0)
+        return;
+    return errors.getLast();
 }
 
-test "basic add functionality" {
-    try std.testing.expect(add(3, 7) == 10);
+pub fn getLastError() ?[]const u8 {
+    const res = c.PHYSFS_getLastError();
+    if (res == null) return null;
 }
