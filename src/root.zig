@@ -28,7 +28,61 @@ pub fn deinit() Error!void {
     return errors.getLast();
 }
 
+// TODO: supportedArchives
+// TODO: freeList
+
 pub fn getLastError() ?[]const u8 {
     const res = c.PHYSFS_getLastError();
     if (res == null) return null;
+    return std.mem.span(res);
 }
+
+pub fn getDirSeparator() ?[]const u8 {
+    const res = c.PHYSFS_getDirSeparator();
+    if (res == null) return null;
+    return std.mem.span(res);
+}
+
+pub fn permitSymbolicLinks(allow: bool) void {
+    c.PHYSFS_permitSymbolicLinks(if (allow) 1 else 0);
+}
+
+// TODO: getCdRomDirs
+
+pub fn getBaseDir() ?[]const u8 {
+    const res = c.PHYSFS_getBaseDir();
+    if (res == null) return null;
+    return std.mem.span(res);
+}
+
+pub fn getUserDir() ?[]const u8 {
+    const res = c.PHYSFS_getUserDir();
+    if (res == null) return null;
+    return std.mem.span(res);
+}
+
+pub fn getWriteDir() ?[]const u8 {
+    const res = c.PHYSFS_getWriteDir();
+    if (res == null) return null;
+    return std.mem.span(res);
+}
+
+pub fn setWriteDir(new_dir: []const u8) Error!void {}
+
+pub fn addToSearchPath(new_dir: []const u8, append: bool) Error!void {}
+
+pub fn removeFromSearchPath(old_dir: []const u8) Error!void {}
+
+// TODO: getSearchPath
+
+pub fn setSaneConfig(
+    organization: []const u8,
+    app_name: []const u8,
+    archive_ext: []const u8,
+    include_cd_roms: bool,
+    archives_first: bool,
+) Error!void {}
+
+pub fn mkdir(dir_name: []const u8) Error!void {}
+
+pub fn delete(filename: []const u8) Error!void {}
