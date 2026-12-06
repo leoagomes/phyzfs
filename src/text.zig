@@ -41,8 +41,11 @@ pub fn utf8FromLatin1(src: [:0]const u8, dst: []u8) void {
 }
 
 pub fn caseFold(from: u32, to: [3]u32) []u32 {
-    const c = c.PHYSFS_caseFold(@intCast(from), @ptrCast(to.ptr));
-    return to[0..c];
+    const count = c.PHYSFS_caseFold(
+        @intCast(from),
+        @ptrCast(to.ptr),
+    );
+    return to[0..count];
 }
 
 pub fn utf8stricmp(a: [:0]const u8, b: [:0]const u8) i32 {
