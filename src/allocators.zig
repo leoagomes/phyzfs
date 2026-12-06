@@ -63,3 +63,7 @@ pub fn setAllocator(allocator: ?std.mem.Allocator) Error!void {
     if (c.PHYSFS_setAllocator(&physfs_alloc) == 0) return errors.getLast();
     configured_allocator = allocator;
 }
+
+pub fn getAllocator() ?std.mem.Allocator {
+    return configured_allocator;
+}
