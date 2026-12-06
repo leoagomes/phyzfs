@@ -1,14 +1,20 @@
 const std = @import("std");
 pub const c = @import("physfs_c");
 
-pub const errors = @import("errors.zig");
-pub const version = @import("version.zig");
-pub const allocators = @import("allocators.zig");
+const errors = @import("errors.zig");
+const version = @import("version.zig");
+const allocators = @import("allocators.zig");
+const utils = @import("utils.zig");
+const files = @import("files.zig");
+
+pub const byteorder = @import("byteorder.zig");
 
 pub const Error = errors.Error;
 
 pub const Version = version.Version;
 pub const getLinkedVersion = Version.linkedVersion;
+
+pub const File = files.File;
 
 pub const setAllocator = allocators.setAllocator;
 
@@ -32,15 +38,11 @@ pub fn deinit() Error!void {
 // TODO: freeList
 
 pub fn getLastError() ?[]const u8 {
-    const res = c.PHYSFS_getLastError();
-    if (res == null) return null;
-    return std.mem.span(res);
+    return utils.asConstSlice(c.PHYSFS_getLastError());
 }
 
 pub fn getDirSeparator() ?[]const u8 {
-    const res = c.PHYSFS_getDirSeparator();
-    if (res == null) return null;
-    return std.mem.span(res);
+    return utils.asConstSlice(c.PHYSFS_getDirSeparator());
 }
 
 pub fn permitSymbolicLinks(allow: bool) void {
@@ -50,21 +52,15 @@ pub fn permitSymbolicLinks(allow: bool) void {
 // TODO: getCdRomDirs
 
 pub fn getBaseDir() ?[]const u8 {
-    const res = c.PHYSFS_getBaseDir();
-    if (res == null) return null;
-    return std.mem.span(res);
+    return utils.asConstSlice(c.PHYSFS_getBaseDir());
 }
 
 pub fn getUserDir() ?[]const u8 {
-    const res = c.PHYSFS_getUserDir();
-    if (res == null) return null;
-    return std.mem.span(res);
+    return utils.asConstSlice(c.PHYSFS_getUserDir());
 }
 
 pub fn getWriteDir() ?[]const u8 {
-    const res = c.PHYSFS_getWriteDir();
-    if (res == null) return null;
-    return std.mem.span(res);
+    return utils.asConstSlice(c.PHYSFS_getWriteDir());
 }
 
 pub fn setWriteDir(new_dir: []const u8) Error!void {}
@@ -86,3 +82,25 @@ pub fn setSaneConfig(
 pub fn mkdir(dir_name: []const u8) Error!void {}
 
 pub fn delete(filename: []const u8) Error!void {}
+
+pub fn getRealDir(filename: []const u8) Error!void {}
+
+pub fn exists(filename: []const u8) Error!void {}
+
+pub fn isDirectory(filename: []const u8) Error!void {}
+
+pub fn isSymbolicLink(filename: []const u8) Error!void {}
+
+pub fn getLastModTime(filename: []const u8) Error!void {}
+
+pub fn isInit() bool {
+    return c.PHYSFS_isInit() != 0;
+}
+
+pub fn symbolicLinksPermitted() bool {
+    return c.PHYSFS_symbolicLinksPermitted() != 0;
+}
+
+pub fn mount() Error!void {}
+
+pub fn getMountPoint() Error!void {}

@@ -30,9 +30,12 @@ pub const Error = error{
     Duplicate,
     BadPassword,
     AppCallback,
+    // Non-PhysFS errors:
+    NameTooLong,
+    FileClosed,
 };
 
-pub fn errorCodeToError(code: c.PHYSFS_ErrorCode) Error {
+pub fn codeToError(code: c.PHYSFS_ErrorCode) Error {
     return switch (code) {
         c.PHYSFS_ERR_OTHER_ERROR => Error.OtherError,
         c.PHYSFS_ERR_OUT_OF_MEMORY => Error.OutOfMemory,
@@ -68,5 +71,5 @@ pub fn errorCodeToError(code: c.PHYSFS_ErrorCode) Error {
 }
 
 pub fn getLast() Error {
-    return errorCodeToError(c.PHYSFS_getLastErrorCode());
+    return codeToError(c.PHYSFS_getLastErrorCode());
 }
