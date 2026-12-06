@@ -107,6 +107,48 @@ pub const File = struct {
         return Error.FileClosed;
     }
 
+    pub fn mount(
+        self: *File,
+        new_dir: []const u8,
+        mount_point: []const u8,
+        append: bool,
+    ) Error!void {
+        const new_dir_buf: [utils.max_path:0]u8 = undefined;
+        const mount_point_buf: [utils.max_path:0]u8 = undefined;
+        const new_dir_Z = try utils.toZ(
+            new_dir_buf,
+            new_dir,
+        );
+        const mount_point_Z = try utils.toZ(
+            mount_point_buf,
+            mount_point,
+        );
+        return self.mountZ(
+            new_dir_Z,
+            mount_point_Z,
+            append,
+        );
+    }
+
+    pub fn mountZ(
+        self: *File,
+        new_dir: [:0]const u8,
+        mount_point: [:0]const u8,
+        append: bool,
+    ) Error!void {
+        if (self.handle) |handle| {
+            if (c.PHYSFS_mountHandle(
+                handle,
+                new_dir,
+                mount_point,
+                if (append) 1 else 0,
+            ) == 0)
+                return errors.getLast();
+            return;
+        }
+        return Error.FileClosed;
+    }
+
     // Readers
     pub fn readBytes(self: *File, buf: []u8) Error!u64 {
         if (self.handle) |handle| {
