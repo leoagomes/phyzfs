@@ -132,5 +132,3 @@ const Stat = struct {
 pub fn stat(filename: []const u8) Error!Stat {}
 
 pub fn mountMemory(buf: []const u8) void {}
-
-pub fn mountHandle() void {}
