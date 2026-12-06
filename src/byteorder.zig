@@ -1,4 +1,3 @@
-const std = @import("std");
 const c = @import("physfs_c");
 
 pub fn swapSLE16(v: i16) i16 {

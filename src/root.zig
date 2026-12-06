@@ -8,6 +8,7 @@ const utils = @import("utils.zig");
 const files = @import("files.zig");
 
 pub const byteorder = @import("byteorder.zig");
+pub const text = @import("text.zig");
 
 pub const Error = errors.Error;
 

@@ -1,4 +1,3 @@
-const std = @import("std");
 const c = @import("physfs_c");
 
 const errors = @import("errors.zig");
