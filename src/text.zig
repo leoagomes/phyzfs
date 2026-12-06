@@ -40,6 +40,22 @@ pub fn utf8FromLatin1(src: [:0]const u8, dst: []u8) void {
     );
 }
 
+pub fn utf8FromUtf16(src: [:0]const u16, dst: []u8) void {
+    c.PHYSFS_utf8FromUtf16(
+        @ptrCast(src.ptr),
+        @ptrCast(dst.ptr),
+        @intCast(dst.len),
+    );
+}
+
+pub fn utf8ToUtf16(src: [:0]const u8, dst: []u16) void {
+    c.PHYSFS_utf8ToUtf16(
+        @ptrCast(src.ptr),
+        @ptrCast(dst.ptr),
+        @intCast(dst.len),
+    );
+}
+
 pub fn caseFold(from: u32, to: [3]u32) []u32 {
     const count = c.PHYSFS_caseFold(
         @intCast(from),
