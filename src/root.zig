@@ -6,6 +6,7 @@ const version = @import("version.zig");
 const allocators = @import("allocators.zig");
 const utils = @import("utils.zig");
 const files = @import("files.zig");
+const enumeration = @import("enumeration.zig");
 
 pub const byteorder = @import("byteorder.zig");
 pub const text = @import("text.zig");
@@ -18,6 +19,10 @@ pub const getLinkedVersion = Version.linkedVersion;
 pub const File = files.File;
 
 pub const setAllocator = allocators.setAllocator;
+pub const getAllocator = allocators.getAllocator;
+
+pub const Enumerator = enumeration.Enumerator;
+pub const EnumeratorCallbackResult = enumeration.CallbackResult;
 
 pub fn init(argv0: ?[*:0]const u8) Error!void {
     if (c.PHYSFS_isInit() != 0)
@@ -105,3 +110,27 @@ pub fn symbolicLinksPermitted() bool {
 pub fn mount() Error!void {}
 
 pub fn getMountPoint() Error!void {}
+
+pub fn unmount() Error!void {}
+
+const FileType = enum {
+    regular,
+    directory,
+    symlink,
+    other,
+};
+
+const Stat = struct {
+    size: i64,
+    mod_time: i64,
+    create_time: i64,
+    access_time: i64,
+    file_type: FileType,
+    read_only: bool,
+};
+
+pub fn stat(filename: []const u8) Error!Stat {}
+
+pub fn mountMemory(buf: []const u8) void {}
+
+pub fn mountHandle() void {}
