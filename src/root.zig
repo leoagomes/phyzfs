@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 pub const c = @import("physfs_c");
 
 const errors = @import("errors.zig");
@@ -7,6 +8,7 @@ const allocators = @import("allocators.zig");
 const utils = @import("utils.zig");
 const files = @import("files.zig");
 const enumeration = @import("enumeration.zig");
+const lifetime = @import("lifetime.zig");
 
 pub const byteorder = @import("byteorder.zig");
 pub const text = @import("text.zig");
@@ -24,10 +26,14 @@ pub const getAllocator = allocators.getAllocator;
 pub const Enumerator = enumeration.Enumerator;
 pub const EnumeratorCallbackResult = enumeration.CallbackResult;
 
-pub fn init(argv0: ?[*:0]const u8) Error!void {
+pub const android = if (builtin.abi.isAndroid()) @import("android.zig") else struct {};
+
+pub fn initArgv0(argv0: ?[:0]const u8) Error!void {
     if (c.PHYSFS_isInit() != 0)
         return Error.IsInitialized;
-    if (c.PHYSFS_init(argv0) != 0)
+    const a0 =
+        if (argv0) |arg| arg.ptr else null;
+    if (c.PHYSFS_init(a0) != 0)
         return;
     return errors.getLast();
 }
