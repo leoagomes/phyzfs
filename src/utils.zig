@@ -1,20 +1,31 @@
 const std = @import("std");
 
-// TODO: make this a build config
-pub const max_path = 1024;
+const errors = @import("errors.zig");
+const Error = errors.Error;
+
+pub const PathBuf = struct {
+    buf: [max_path_len:0]u8,
+
+    const max_path_len = 1024;
+
+    pub fn readSlice(
+        self: *PathBuf,
+        slice: []const u8,
+    ) error{NameTooLong}![:0]const u8 {
+        if (slice.len > max_path_len)
+            return error.NameTooLong;
+        @memcpy(self.buf[0..slice.len], slice);
+        self.buf[slice.len] = 0;
+        return self.buf[0..slice.len :0];
+    }
+};
 
 pub fn asConstSlice(cstr: [*c]const u8) ?[]const u8 {
     if (cstr == null) return null;
     return std.mem.span(cstr);
 }
 
-pub fn toZ(
-    buf: [max_path:0]u8,
-    path: []const u8,
-) error{NameTooLong}![:0]const u8 {
-    if (path.len > max_path)
-        return error.NameTooLong;
-    @memcpy(buf[0..path.len], path);
-    buf[path.len] = 0;
-    return buf[0..path.len :0];
+pub fn wrapVoid(res: c_int) Error!void {
+    if (res == 0)
+        return errors.getLast();
 }

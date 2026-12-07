@@ -3,6 +3,7 @@ const c = @import("physfs_c");
 const errors = @import("errors.zig");
 const utils = @import("utils.zig");
 
+const PathBuf = utils.PathBuf;
 const Error = errors.Error;
 
 pub const File = struct {
@@ -28,19 +29,19 @@ pub const File = struct {
     }
 
     pub fn openWrite(filename: []const u8) Error!File {
-        const buf: [utils.max_path:0]u8 = undefined;
-        const name = try utils.toZ(buf, filename);
-        return openWriteZ(name);
+        const buf = PathBuf{};
+        const filenameZ = try buf.readSlice(filename);
+        return openWriteZ(filenameZ);
     }
     pub fn openAppend(filename: []const u8) Error!File {
-        const buf: [utils.max_path:0]u8 = undefined;
-        const name = try utils.toZ(buf, filename);
-        return openAppendZ(name);
+        const buf = PathBuf{};
+        const filenameZ = try buf.readSlice(filename);
+        return openAppendZ(filenameZ);
     }
     pub fn openRead(filename: []const u8) Error!File {
-        const buf: [utils.max_path:0]u8 = undefined;
-        const name = try utils.toZ(buf, filename);
-        return openReadZ(name);
+        const buf = PathBuf{};
+        const filenameZ = try buf.readSlice(filename);
+        return openReadZ(filenameZ);
     }
 
     pub fn close(self: *File) Error!void {
@@ -79,7 +80,7 @@ pub const File = struct {
         return Error.FileClosed;
     }
 
-    pub fn length(self: *File) Error!void {
+    pub fn length(self: *File) Error!u64 {
         if (self.handle) |handle| {
             const l = c.PHYSFS_fileLength(handle);
             if (l < 0)
@@ -113,19 +114,13 @@ pub const File = struct {
         mount_point: []const u8,
         append: bool,
     ) Error!void {
-        const new_dir_buf: [utils.max_path:0]u8 = undefined;
-        const mount_point_buf: [utils.max_path:0]u8 = undefined;
-        const new_dir_Z = try utils.toZ(
-            new_dir_buf,
-            new_dir,
-        );
-        const mount_point_Z = try utils.toZ(
-            mount_point_buf,
-            mount_point,
-        );
+        const new_dir_buf = PathBuf{};
+        const mount_point_buf = PathBuf{};
+        const new_dirZ = try new_dir_buf.readSlice(new_dir);
+        const mount_pointZ = try mount_point_buf.readSlice(mount_point);
         return self.mountZ(
-            new_dir_Z,
-            mount_point_Z,
+            new_dirZ,
+            mount_pointZ,
             append,
         );
     }
@@ -144,6 +139,8 @@ pub const File = struct {
                 if (append) 1 else 0,
             ) == 0)
                 return errors.getLast();
+            // PhysFS owns the handle, from now on.
+            self.handle = null;
             return;
         }
         return Error.FileClosed;
@@ -344,7 +341,7 @@ pub const File = struct {
         }
         return Error.FileClosed;
     }
-    pub fn writeULE16(self: *File, v: u32) Error!void {
+    pub fn writeULE16(self: *File, v: u16) Error!void {
         if (self.handle) |handle| {
             if (c.PHYSFS_writeULE16(handle, @intCast(v)) == 0)
                 return errors.getLast();
@@ -352,7 +349,7 @@ pub const File = struct {
         }
         return Error.FileClosed;
     }
-    pub fn writeULE32(self: *File, v: u16) Error!void {
+    pub fn writeULE32(self: *File, v: u32) Error!void {
         if (self.handle) |handle| {
             if (c.PHYSFS_writeULE32(handle, @intCast(v)) == 0)
                 return errors.getLast();
