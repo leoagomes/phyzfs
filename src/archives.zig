@@ -14,7 +14,7 @@ pub const ArchiveInfo = struct {
 pub fn supportedArchiveTypes(alloc: std.mem.Allocator) ![]ArchiveInfo {
     const native_types = c.PHYSFS_supportedArchiveTypes();
     var count: usize = 0;
-    while (native_types[count])
+    while (native_types[count] != null)
         count += 1;
 
     const types = try alloc.alloc(ArchiveInfo, count);

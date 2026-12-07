@@ -165,9 +165,9 @@ pub const File = struct {
         if (self.handle) |handle| {
             const r = c.PHYSFS_read(
                 handle,
-                @intCast(buf.ptr),
+                @ptrCast(buf.ptr),
                 @sizeOf(T),
-                buf.len,
+                @intCast(buf.len),
             );
             if (r < 0)
                 return errors.getLast();
@@ -287,7 +287,7 @@ pub const File = struct {
     }
 
     // Writers
-    pub fn writeBytes(self: *File, buf: []u8) Error!u64 {
+    pub fn writeBytes(self: *File, buf: []const u8) Error!u64 {
         if (self.handle) |handle| {
             const w = c.PHYSFS_writeBytes(
                 handle,
@@ -307,7 +307,7 @@ pub const File = struct {
                 handle,
                 @ptrCast(buf.ptr),
                 @sizeOf(T),
-                buf.len,
+                @intCast(buf.len),
             );
             if (w < 0)
                 return errors.getLast();

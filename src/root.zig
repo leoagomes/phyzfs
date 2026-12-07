@@ -50,10 +50,6 @@ pub fn deinit() Error!void {
 
 // TODO: freeList
 
-pub fn getLastError() ?[]const u8 {
-    return utils.asConstSlice(c.PHYSFS_getLastError());
-}
-
 pub fn getDirSeparator() ?[]const u8 {
     return utils.asConstSlice(c.PHYSFS_getDirSeparator());
 }
@@ -92,19 +88,6 @@ fn addModeToAppendFlag(mode: AddMode) c_int {
         .prepend => 0,
         .append => 1,
     };
-}
-
-pub fn addToSearchPathZ(new_dir: [:0]const u8, mode: AddMode) Error!void {
-    return utils.wrapVoid(c.PHYSFS_addToSearchPath(
-        new_dir,
-        addModeToAppendFlag(mode),
-    ));
-}
-
-pub fn addToSearchPath(new_dir: []const u8, mode: AddMode) Error!void {
-    const buf = PathBuf{};
-    const new_dirZ = try buf.readSlice(new_dir);
-    return addToSearchPathZ(new_dirZ, mode);
 }
 
 pub fn removeFromSearchPathZ(old_dir: [:0]const u8) Error!void {
@@ -189,39 +172,6 @@ pub fn exists(path: []const u8) !bool {
     const buf = PathBuf{};
     const pathZ = try buf.readSlice(path);
     return existsZ(pathZ);
-}
-
-pub fn isDirectoryZ(path: [:0]const u8) bool {
-    return c.PHYSFS_isDirectory(path) != 0;
-}
-
-pub fn isDirectory(path: []const u8) !bool {
-    const buf = PathBuf{};
-    const pathZ = try buf.readSlice(path);
-    return isDirectoryZ(pathZ);
-}
-
-pub fn isSymbolicLinkZ(path: [:0]const u8) bool {
-    return c.PHYSFS_isSymbolicLink(path) != 0;
-}
-
-pub fn isSymbolicLink(path: []const u8) !bool {
-    const buf = PathBuf{};
-    const pathZ = try buf.readSlice(path);
-    return isSymbolicLinkZ(pathZ);
-}
-
-pub fn getLastModTimeZ(filename: [:0]const u8) Error!u64 {
-    const mod_time = c.PHYSFS_getLastModTime(filename);
-    if (mod_time < 0)
-        return errors.getLast();
-    return @as(u64, @intCast(mod_time));
-}
-
-pub fn getLastModTime(filename: []const u8) Error!u64 {
-    const buf = PathBuf{};
-    const filenameZ = try buf.readSlice(filename);
-    return getLastModTimeZ(filenameZ);
 }
 
 pub fn symbolicLinksPermitted() bool {

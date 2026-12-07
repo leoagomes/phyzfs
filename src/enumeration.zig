@@ -19,7 +19,7 @@ pub fn Enumerator(comptime T: type) type {
 
         const Self = @This();
 
-        const Callback = *fn (data: *T, orig_dir: []const u8, fname: []const u8) CallbackResult;
+        const Callback = *const fn (data: *T, orig_dir: []const u8, fname: []const u8) CallbackResult;
 
         pub fn init(context: *T, callback: Callback) Self {
             return .{
@@ -32,10 +32,10 @@ pub fn Enumerator(comptime T: type) type {
             ctx: ?*anyopaque,
             o: [*c]const u8,
             f: [*c]const u8,
-        ) c_int {
+        ) callconv(.c) c_int {
             if (ctx == null)
                 return c.PHYSFS_ENUM_ERROR;
-            const context: *Self = @ptrCast(ctx);
+            const context: *Self = @ptrCast(@alignCast(ctx));
             const res = context.callback(
                 context.context,
                 utils.asConstSlice(o),
@@ -54,8 +54,8 @@ pub fn Enumerator(comptime T: type) type {
         }
 
         pub fn enumerate(self: *Self, dir: []const u8) Error!void {
-            const buf: [utils.max_path]u8 = undefined;
-            const dirZ = try utils.toZ(buf, dir);
+            const buf = utils.PathBuf{};
+            const dirZ = try buf.readSlice(dir);
             return self.enumerateZ(dirZ);
         }
     };
